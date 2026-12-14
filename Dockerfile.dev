@@ -10,6 +10,7 @@ ARG GID=1000
 
 # Install the project into `/app`
 WORKDIR /app
+RUN mkdir -p logs && chmod -R 777 logs
 
 # Install tools
 RUN apt-get update && apt-get install -y --no-install-recommends \
@@ -65,8 +66,6 @@ RUN --mount=type=cache,target=~/.cache/uv \
 # Then, add the rest of the project source code and install it
 # Installing separately from its dependencies allows optimal layer caching
 COPY --chown=appuser:appuser . /app
-RUN --mount=type=cache,target=~/.cache/uv \
-    uv sync --locked --no-dev
+RUN uv sync --frozen --no-dev
 
-# Run the application
-CMD ["uv", "run", "python", "src/tranqu_server/proto/service.py", "-c", "config/config.yaml", "-l", "config/logging.yaml"]
+CMD [".venv/bin/python", "src/tranqu_server/proto/service.py", "-c", "config/config.yaml", "-l", "config/logging.yaml"]
